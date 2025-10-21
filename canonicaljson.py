@@ -70,8 +70,7 @@ def encode_canonical_json(json_object):
 
     Returns:
         bytes encoding the JSON object"""
-    s = _canonical_encoder.encode(json_object)
-    return s.encode("utf-8")
+    return _canonical_encoder.encode(json_object).encode("utf-8")
 
 
 def iterencode_canonical_json(json_object):
