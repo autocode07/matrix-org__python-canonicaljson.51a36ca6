@@ -83,8 +83,61 @@ def iterencode_canonical_json(json_object):
 
     Returns:
         generator which yields bytes encoding the JSON object"""
-    for chunk in _canonical_encoder.iterencode(json_object):
-        yield chunk.encode("utf-8")
+    
+    def encode_value(obj):
+        if obj is None:
+            yield b'null'
+        elif obj is True:
+            yield b'true'
+        elif obj is False:
+            yield b'false'
+        elif isinstance(obj, int):
+            yield str(obj).encode('utf-8')
+        elif isinstance(obj, float):
+            # Handle special float values
+            if obj != obj:  # NaN
+                yield b'null'
+            elif obj == float('inf'):
+                yield b'null'
+            elif obj == float('-inf'):
+                yield b'null'
+            else:
+                yield str(obj).encode('utf-8')
+        elif isinstance(obj, str):
+            # Escape string and wrap in quotes
+            escaped = obj.replace('\\', '\\\\').replace('"', '\\"').replace('\n', '\\n').replace('\r', '\\r').replace('\t', '\\t').replace('\b', '\\b').replace('\f', '\\f')
+            # Handle other control characters
+            result = '"'
+            for char in escaped:
+                if ord(char) < 32:
+                    result += f'\\u{ord(char):04x}'
+                else:
+                    result += char
+            result += '"'
+            yield result.encode('utf-8')
+        elif isinstance(obj, list):
+            yield b'['
+            for i, item in enumerate(obj):
+                if i > 0:
+                    yield b','
+                yield from encode_value(item)
+            yield b']'
+        elif isinstance(obj, dict):
+            yield b'{'
+            # Sort keys lexicographically
+            sorted_keys = sorted(obj.keys())
+            for i, key in enumerate(sorted_keys):
+                if i > 0:
+                    yield b','
+                yield from encode_value(key)
+                yield b':'
+                yield from encode_value(obj[key])
+            yield b'}'
+        else:
+            # For any other type, convert to string representation
+            yield str(obj).encode('utf-8')
+    
+    yield from encode_value(json_object)
 
 
 def encode_pretty_printed_json(json_object):
