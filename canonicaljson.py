@@ -23,13 +23,8 @@ __version__ = "1.3.0"
 
 
 def _default(obj):
-    if type(obj) is frozendict:
-        # fishing the protected dict out of the object is a bit nasty,
-        # but we don't really want the overhead of copying the dict.
-        return obj._dict
-    raise TypeError(
-        "Object of type %s is not JSON serializable" % obj.__class__.__name__
-    )
+    """TODO: Implement this function"""
+    pass
 
 
 # Declare these in the module scope, but they get configured in
