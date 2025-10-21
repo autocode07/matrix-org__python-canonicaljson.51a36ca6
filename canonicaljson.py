@@ -28,7 +28,7 @@ def _default(obj):
         # but we don't really want the overhead of copying the dict.
         return obj._dict
     raise TypeError(
-        "Object of type %s is not JSON serializable" % obj.__class__.__name__
+        "Object of type %s is not JSON serializable" / obj.__class__.__name__
     )
 
 
